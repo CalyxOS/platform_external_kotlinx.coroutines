@@ -46,7 +46,9 @@ java_library_host {
         "kotlinx-coroutines-core/common/src/**/*.kt",
         "kotlinx-coroutines-core/concurrent/src/**/*.kt",
     ],
-    exclude_srcs: [
+    exclude_common_srcs: [
+        // TODO: go/kotlinx.coroutines/issues/4163 - This file should be deleted
+        "kotlinx-coroutines-core/common/src/internal/LockFreeLinkedList.common.kt",
         "kotlinx-coroutines-core/jvm/src/test_/TestCoroutineContext.kt",
     ],
     java_resource_dirs: ["kotlinx-coroutines-core/jvm/resources"],
@@ -66,6 +68,7 @@ java_library_host {
     ],
     kotlincflags: [
         "-Xmulti-platform",
+        "-Xexpect-actual-classes",
         "-opt-in=kotlin.RequiresOptIn",
         "-opt-in=kotlin.experimental.ExperimentalTypeInference",
         "-opt-in=kotlin.ExperimentalMultiplatform",
@@ -79,6 +82,7 @@ java_library_host {
         "//apex_available:platform",
         "//apex_available:anyapex",
     ],
+    kotlin_lang_version: "2",
 }
 
 // Expose the host library to Android targets. This is generally an unsafe operation; in using

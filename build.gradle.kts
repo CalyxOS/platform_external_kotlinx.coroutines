@@ -27,9 +27,6 @@ buildscript {
         classpath("ru.vyarus:gradle-animalsniffer-plugin:${version("animalsniffer")}") // Android API check
         classpath("org.jetbrains.kotlin:atomicfu:${version("kotlin")}")
         classpath("org.jetbrains.kotlinx:kover-gradle-plugin:${version("kover")}")
-
-        // JMH plugins
-        classpath("gradle.plugin.com.github.johnrengelman:shadow:${version("shadow")}")
     }
 
     with(CacheRedirector) { buildscript.configureBuildScript(rootProject) }
@@ -66,7 +63,7 @@ allprojects {
 }
 
 plugins {
-    id("org.jetbrains.kotlinx.binary-compatibility-validator") version "0.13.2"
+    id("org.jetbrains.kotlinx.binary-compatibility-validator") version "0.16.2"
 }
 
 apply(plugin = "base")
@@ -78,6 +75,10 @@ apiValidation {
         ignoredProjects += coreModule
     }
     ignoredPackages += "kotlinx.coroutines.internal"
+    @OptIn(kotlinx.validation.ExperimentalBCVApi::class)
+    klib {
+        enabled = true
+    }
 }
 
 // Configure repositories

@@ -10,7 +10,7 @@ import java.util.concurrent.*
 import java.util.concurrent.atomic.*
 import java.util.concurrent.locks.*
 import java.util.function.*
-import kotlin.concurrent.*
+import kotlin.concurrent.withLock
 import kotlin.coroutines.*
 import kotlin.reflect.*
 import kotlin.test.*
@@ -594,5 +594,21 @@ class FutureTest : TestBase() {
         assertFailsWith<IllegalArgumentException> {
             GlobalScope.future<Unit>(start = CoroutineStart.LAZY) {  }
         }
+    }
+
+    @Test
+    fun testStackOverflowOnExceptionalCompletion() = runTest {
+        val future = CompletableFuture<Unit>()
+        val didRun = AtomicBoolean(false)
+        future.whenComplete { _, _ -> didRun.set(true) }
+        val deferreds = List(100000) { future.asDeferred() }
+        future.completeExceptionally(TestException())
+        deferreds.forEach {
+            assertTrue(it.isCompleted)
+            val exception = it.getCompletionExceptionOrNull()
+            assertIs<TestException>(exception)
+            assertTrue(exception.suppressedExceptions.isEmpty())
+        }
+        assertTrue(didRun.get())
     }
 }
